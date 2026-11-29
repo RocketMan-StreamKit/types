@@ -7,13 +7,15 @@
 | Поле | Тип | Примітка |
 | --- | --- | --- |
 | `cpuPercent` | `number` | CPU від попереднього виклику (перший виклик — `0`) |
-| `ramMb` | `number` | Resident memory у мегабайтах |
+| `ramMb` | `number` | Пам'ять у мегабайтах: proportional set size на Linux (спільні бібліотеки застосунку діляться між процесами), private bytes на Windows, resident memory на macOS |
 | `pid` | `number` | PID worker-процесу цього аддона |
 
 Підходить для самодіагностики, оптимізації або автоматичного відновлення (наприклад, перезапуск при перевищенні ліміту пам'яті). Можна поєднувати з `api.restart()` або очищенням внутрішніх кешів.
 
+Застосунок зупиняє worker при ~435 МБ JavaScript-купи (див. [Ліміт пам'яті](./lifecycle.md#ліміт-памяті)), тому власний поріг тримайте нижче.
+
 ```js
-const MAX_RAM_MB = 512;
+const MAX_RAM_MB = 300;
 
 setInterval(() => {
   const stats = api.getProcessStats();

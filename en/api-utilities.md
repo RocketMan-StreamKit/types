@@ -7,13 +7,15 @@ Returns CPU and RAM usage of **this addon worker process**. No extra permissions
 | Field | Type | Notes |
 | --- | --- | --- |
 | `cpuPercent` | `number` | CPU load since the previous call (first call returns `0`) |
-| `ramMb` | `number` | Resident memory in megabytes |
+| `ramMb` | `number` | Memory in megabytes: proportional set size on Linux (shared app libraries split between processes), private bytes on Windows, resident memory on macOS |
 | `pid` | `number` | OS process id of this addon worker |
 
 Use for self-monitoring, optimization, or automatic recovery (for example restart when memory exceeds a threshold). Pair with `api.restart()` or internal cache cleanup.
 
+The host stops the worker at ~435 MB of JavaScript heap (see [Memory limit](./lifecycle.md#memory-limit)), so keep your own threshold lower.
+
 ```js
-const MAX_RAM_MB = 512;
+const MAX_RAM_MB = 300;
 
 setInterval(() => {
   const stats = api.getProcessStats();

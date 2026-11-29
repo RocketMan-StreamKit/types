@@ -7,13 +7,15 @@
 | Поле | Тип | Примечание |
 | --- | --- | --- |
 | `cpuPercent` | `number` | CPU с момента предыдущего вызова (первый вызов — `0`) |
-| `ramMb` | `number` | Resident memory в мегабайтах |
+| `ramMb` | `number` | Память в мегабайтах: proportional set size на Linux (общие библиотеки приложения делятся между процессами), private bytes на Windows, resident memory на macOS |
 | `pid` | `number` | PID worker-процесса этого аддона |
 
 Подходит для самодиагностики, оптимизации или автоматического восстановления (например, перезапуск при превышении лимита памяти). Можно сочетать с `api.restart()` или очисткой внутренних кэшей.
 
+Приложение останавливает воркер при ~435 МБ JavaScript-кучи (см. [Лимит памяти](./lifecycle.md#лимит-памяти)), поэтому собственный порог держите ниже.
+
 ```js
-const MAX_RAM_MB = 512;
+const MAX_RAM_MB = 300;
 
 setInterval(() => {
   const stats = api.getProcessStats();

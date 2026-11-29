@@ -103,7 +103,7 @@
 <tr>
 <td><code>ramMb</code></td>
 <td><code>number</code></td>
-<td>Resident memory в мегабайтах</td>
+<td>Память в мегабайтах: proportional set size на Linux (общие библиотеки приложения делятся между процессами), private bytes на Windows, resident memory на macOS</td>
 </tr>
 <tr>
 <td><code>pid</code></td>
@@ -112,7 +112,8 @@
 </tr>
 </tbody></table>
 <p>Подходит для самодиагностики, оптимизации или автоматического восстановления (например, перезапуск при превышении лимита памяти). Можно сочетать с <code>api.restart()</code> или очисткой внутренних кэшей.</p>
-<pre><code class="language-js">const MAX_RAM_MB = 512;
+<p>Приложение останавливает воркер при ~435 МБ JavaScript-кучи (см. <a href="./lifecycle.html#%D0%BB%D0%B8%D0%BC%D0%B8%D1%82-%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%B8">Лимит памяти</a>), поэтому собственный порог держите ниже.</p>
+<pre><code class="language-js">const MAX_RAM_MB = 300;
 
 setInterval(() =&gt; {
   const stats = api.getProcessStats();
