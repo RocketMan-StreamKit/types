@@ -103,7 +103,7 @@
 <tr>
 <td><code>ramMb</code></td>
 <td><code>number</code></td>
-<td>Resident memory у мегабайтах</td>
+<td>Пам&#39;ять у мегабайтах: proportional set size на Linux (спільні бібліотеки застосунку діляться між процесами), private bytes на Windows, resident memory на macOS</td>
 </tr>
 <tr>
 <td><code>pid</code></td>
@@ -112,7 +112,8 @@
 </tr>
 </tbody></table>
 <p>Підходить для самодіагностики, оптимізації або автоматичного відновлення (наприклад, перезапуск при перевищенні ліміту пам&#39;яті). Можна поєднувати з <code>api.restart()</code> або очищенням внутрішніх кешів.</p>
-<pre><code class="language-js">const MAX_RAM_MB = 512;
+<p>Застосунок зупиняє worker при ~435 МБ JavaScript-купи (див. <a href="./lifecycle.html#%D0%BB%D1%96%D0%BC%D1%96%D1%82-%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D1%96">Ліміт пам&#39;яті</a>), тому власний поріг тримайте нижче.</p>
+<pre><code class="language-js">const MAX_RAM_MB = 300;
 
 setInterval(() =&gt; {
   const stats = api.getProcessStats();

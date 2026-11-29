@@ -149,6 +149,12 @@
 </tbody></table>
 <p>Do <strong>not</strong> rely on this event for data that must survive forever — persist important state with <code>storage</code> / <code>api.config</code> during normal operation. Prefer <code>addon:prepare-stop</code> for best-effort remote teardown (pause rewards, close sessions, revoke short-lived hooks).</p>
 <p>See also <a href="./api-events.html#built-in-main--addon-events">events</a>.</p>
+<h2>Memory limit</h2>
+<p>Each addon worker runs with a V8 heap cap of <strong>512 MB</strong> (<code>--max-old-space-size</code>). When the JavaScript heap reaches about <strong>85%</strong> of that cap (~435 MB), the host stops the worker; a sudden allocation spike past the cap makes V8 abort it instead. Either way it is treated as a regular <strong>crash</strong> (auto-restart, then <a href="#crash-loop-protection">crash loop protection</a>).</p>
+<ul>
+<li>The cap covers JavaScript objects only; <code>Buffer</code> / <code>ArrayBuffer</code> data is not counted.</li>
+<li>Watch your own usage with <code>api.getProcessStats()</code> and free caches or call <code>api.restart()</code> well before the limit.</li>
+</ul>
 <h2>Crash loop protection</h2>
 <p>If the worker process <strong>crashes</strong> (uncaught exception, fatal error, abrupt exit), StreamKit+ restarts it automatically — similar to a normal restart.</p>
 <p>To avoid an infinite restart loop, the app tracks <strong>consecutive crashes</strong>:</p>
@@ -171,6 +177,7 @@
 <p><strong>What counts as a crash</strong></p>
 <ul>
 <li>Worker process exit or disconnect</li>
+<li>Exceeding the <a href="#memory-limit">memory limit</a></li>
 <li>Failure detected by the main-process health check</li>
 </ul>
 <p><strong>What does not count</strong></p>
