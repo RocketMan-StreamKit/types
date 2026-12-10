@@ -25,6 +25,7 @@ All APIs are **global** in the integration worker VM. Typings ship in the npm pa
 | `notify` | Title-bar notification center |
 | `tts` | Text-to-speech playback and voice info (`TTS` permission) |
 | `llm` | LLM Access chat completions (`LLM` permission) |
+| `serverStorage` | Key-value JSON data on the StreamKit+ server for other products (5 MB, no permission) |
 | `ytdlp` | Media downloads via bundled yt-dlp (`FILE_ACCESS` + `NETWORK_REQUEST`) |
 | `storage` | Private JSON file in install folder |
 | `ui.auth` | OAuth success/fail redirect URLs |
@@ -51,5 +52,6 @@ All APIs are **global** in the integration worker VM. Typings ship in the npm pa
 - [License](./api-license.md)
 - [Text-to-speech (`tts`)](./api-tts.md)
 - [LLM Access (`llm`)](./api-llm.md)
+- [Server storage (`serverStorage`)](./api-server-storage.md)
 - [yt-dlp downloads (`ytdlp`)](./api-ytdlp.md)
 - [Utilities](./api-utilities.md)

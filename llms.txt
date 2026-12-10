@@ -1,6 +1,6 @@
 # StreamKit+ Documentation
 
-> User guides for streamers and integration addon API (manifest, sandbox globals, permissions, addon categories). Documentation for StreamKit+ v1.3.17.
+> User guides for streamers and integration addon API (manifest, sandbox globals, permissions, addon categories). Documentation for StreamKit+ v1.3.18.
 
 ## Web documentation
 
@@ -49,6 +49,7 @@
 - [File access](https://rocketman-streamkit.github.io/types/en/api-file-access.html): User-approved read/write to specific paths (`files` API)
 - [Text-to-speech (`tts`)](https://rocketman-streamkit.github.io/types/en/api-tts.html): Play messages via the user's TTS engine (`TTS` permission)
 - [LLM Access (`llm`)](https://rocketman-streamkit.github.io/types/en/api-llm.html): Chat completions via user LLM profiles (`LLM` permission)
+- [Server storage (`serverStorage`)](https://rocketman-streamkit.github.io/types/en/api-server-storage.html): Keep JSON data on the StreamKit+ server for other products (no permission)
 - [yt-dlp downloads (`ytdlp`)](https://rocketman-streamkit.github.io/types/en/api-ytdlp.html): Download media via bundled yt-dlp (`FILE_ACCESS` + `NETWORK_REQUEST`)
 - [addons (RPC)](https://rocketman-streamkit.github.io/types/en/api-addons-rpc.html): Addon-to-addon requests and events
 - [dashboard](https://rocketman-streamkit.github.io/types/en/api-dashboard.html): Events widget, chat, overlay triggers

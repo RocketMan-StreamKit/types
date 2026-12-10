@@ -54,6 +54,7 @@ How to use StreamKit+ as a viewer of the desktop app — not how to write addons
 | [File access](./api-file-access.md) | User-approved read/write to specific paths (`files` API) |
 | [Text-to-speech (`tts`)](./api-tts.md) | Play messages via the user's TTS engine (`TTS` permission) |
 | [LLM Access (`llm`)](./api-llm.md) | Chat completions via user LLM profiles (`LLM` permission) |
+| [Server storage (`serverStorage`)](./api-server-storage.md) | Keep JSON data on the StreamKit+ server for other products (no permission) |
 | [yt-dlp downloads (`ytdlp`)](./api-ytdlp.md) | Download media via bundled yt-dlp (`FILE_ACCESS` + `NETWORK_REQUEST`) |
 | [addons (RPC)](./api-addons-rpc.md) | Addon-to-addon requests and events |
 | [dashboard](./api-dashboard.md) | Events widget, chat, overlay triggers |

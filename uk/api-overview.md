@@ -25,6 +25,7 @@
 | `notify` | Центр сповіщень у title bar |
 | `tts` | Озвучення тексту та інформація про голос (дозвіл `TTS`) |
 | `llm` | LLM Access — запити до нейромереж (дозвіл `LLM`) |
+| `serverStorage` | Дані key-value JSON на сервері StreamKit+ для інших продуктів (5 МБ, без дозволу) |
 | `ytdlp` | Завантаження медіа через вбудований yt-dlp (`FILE_ACCESS` + `NETWORK_REQUEST`) |
 | `storage` | Приватний JSON-файл у папці встановлення |
 | `ui.auth` | URL перенаправлення успіху/помилки OAuth |
@@ -51,5 +52,6 @@
 - [Ліцензія](./api-license.md)
 - [Озвучення тексту (`tts`)](./api-tts.md)
 - [LLM Access (`llm`)](./api-llm.md)
+- [Сховище на сервері (`serverStorage`)](./api-server-storage.md)
 - [Завантаження yt-dlp (`ytdlp`)](./api-ytdlp.md)
 - [Utilities](./api-utilities.md)

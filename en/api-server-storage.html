@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server storage (`serverStorage`) — StreamKit+ Docs</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <script src="../assets/docs.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-brand" href="../index.html">
+      <img class="site-logo" src="../assets/logo.png" width="28" height="28" alt="">
+      <span>StreamKit+ Docs</span>
+    </a>
+    <nav class="lang-switch" aria-label="Language">
+        <a href="api-server-storage.html" hreflang="en" class="is-active" aria-current="page">English</a>
+        <a href="../ru/api-server-storage.html" hreflang="ru">Русский</a>
+        <a href="../uk/api-server-storage.html" hreflang="uk">Українська</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Table of contents">
+        <h2>For streamers</h2>
+        <ul>
+          <li><a href="user-getting-started.html">Getting started</a></li>
+          <li><a href="user-main-window.html">Main window</a></li>
+          <li><a href="user-events.html">Latest events</a></li>
+          <li><a href="user-chat.html">Chat window</a></li>
+          <li><a href="user-settings.html">Settings</a></li>
+          <li><a href="user-addons.html">Addons and catalog</a></li>
+          <li><a href="user-overlay.html">Overlay</a></li>
+          <li><a href="user-widgets.html">Widgets and applications</a></li>
+          <li><a href="user-timer.html">Donation timer</a></li>
+          <li><a href="user-sounds.html">Sound effects</a></li>
+          <li><a href="user-hotkeys.html">Hotkeys</a></li>
+          <li><a href="user-coop-sync.html">Cooperative sync</a></li>
+          <li><a href="user-games.html">Game integrations</a></li>
+          <li><a href="user-tts.html">Text to speech</a></li>
+          <li><a href="user-llm.html">LLM Access</a></li>
+          <li><a href="user-license.html">License and updates</a></li>
+          <li><a href="user-backup.html">Backups</a></li>
+        </ul>
+        <h2>For addon developers</h2>
+        <ul>
+          <li><a href="getting-started.html">Getting started</a></li>
+          <li><a href="lifecycle.html">Lifecycle</a></li>
+          <li><a href="manifest.html">manifest.json</a></li>
+          <li><a href="publishing.html">Publishing and releases</a></li>
+          <li><a href="typescript.html">TypeScript setup</a></li>
+          <li><a href="permissions.html">Permissions</a></li>
+          <li><a href="settings-schema.html">Settings schema</a></li>
+          <li><a href="localization.html">Localization</a></li>
+          <li><a href="security.html">Security</a></li>
+          <li><a href="oauth-and-secrets.html">OAuth and secrets</a></li>
+        </ul>
+        <h2>Sandbox API</h2>
+        <ul>
+          <li><a href="api-overview.html">API overview</a></li>
+          <li><a href="api-events.html">events</a></li>
+          <li><a href="api-network.html">network</a></li>
+          <li><a href="api-config-storage.html">api.config & storage</a></li>
+          <li><a href="api-file-access.html">File access</a></li>
+          <li><a href="api-tts.html">Text-to-speech (`tts`)</a></li>
+          <li><a href="api-llm.html">LLM Access (`llm`)</a></li>
+          <li><a href="api-server-storage.html" class="is-active">Server storage (`serverStorage`)</a></li>
+          <li><a href="api-ytdlp.html">yt-dlp downloads (`ytdlp`)</a></li>
+          <li><a href="api-addons-rpc.html">addons (RPC)</a></li>
+          <li><a href="api-dashboard.html">dashboard</a></li>
+          <li><a href="api-status-notify-ui.html">status, notify, ui</a></li>
+          <li><a href="api-alerts.html">Alerts (`alerts`)</a></li>
+          <li><a href="api-currency.html">Currency</a></li>
+          <li><a href="api-language.html">Language detection (`language`)</a></li>
+          <li><a href="api-utilities.html">Utilities</a></li>
+        </ul>
+        <h2>Addon categories</h2>
+        <ul>
+          <li><a href="types-platform.html">Platform addons</a></li>
+          <li><a href="types-overlay.html">Overlay addons</a></li>
+          <li><a href="types-widget.html">Widget addons</a></li>
+          <li><a href="types-application.html">Application addons</a></li>
+          <li><a href="types-game.html">Game addons</a></li>
+        </ul>
+      </nav>
+    <main class="content" tabindex="-1">
+      <h1>Server storage (<code>serverStorage</code>)</h1>
+<p>Key-value JSON storage of your addon on the StreamKit+ server, inside the user&#39;s license order. Other RocketMan products can read this data — for example, a Twitch addon saves clip info and StreamAlerts shows it.</p>
+<ul>
+<li><strong>No permission</strong> is required.</li>
+<li>Needs an <strong>active license</strong>; <code>remove()</code> and <code>clear()</code> work without one.</li>
+<li>The addon must be <strong>published in the catalog</strong> (its manifest <code>id</code>), otherwise calls fail with <code>addon_not_found</code>.</li>
+<li><strong>Limit:</strong> 5 MB per addon, counted as uncompressed JSON (sum of <code>key</code> + <code>JSON.stringify(value)</code> over all keys). <code>serverStorage.limit</code> holds the value in bytes.</li>
+<li><strong>Keys:</strong> <code>[A-Za-z0-9_.:-]</code>, 1–128 characters. Up to 500 keys per <code>getMany</code> / <code>batch</code> / <code>remove</code>.</li>
+<li>Each addon sees only its own keys.</li>
+</ul>
+<p>Requests are sent by the main process, which adds the license auth: the addon never receives the license key.</p>
+<h2>Results</h2>
+<p>Methods never throw. They resolve to <code>{ success: true, … }</code> or <code>{ success: false, error, … }</code>.</p>
+<table>
+<thead>
+<tr>
+<th><code>error</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>license_invalid</code></td>
+<td>No active license</td>
+</tr>
+<tr>
+<td><code>addon_not_found</code></td>
+<td>Addon id is not in the catalog</td>
+</tr>
+<tr>
+<td><code>invalid_key</code></td>
+<td>Bad key (<code>key</code> field names it)</td>
+</tr>
+<tr>
+<td><code>invalid_value</code></td>
+<td>Value is not JSON-serializable (<code>undefined</code>, function, cycle)</td>
+</tr>
+<tr>
+<td><code>invalid_payload</code></td>
+<td>Bad arguments or request larger than 24 MB</td>
+</tr>
+<tr>
+<td><code>batch_too_large</code></td>
+<td>More than <code>max</code> (500) keys in one call</td>
+</tr>
+<tr>
+<td><code>quota_exceeded</code></td>
+<td>Change would exceed the limit (<code>bytes</code>, <code>limit</code>); nothing was changed</td>
+</tr>
+<tr>
+<td><code>unsupported</code></td>
+<td>Server has no storage endpoints yet</td>
+</tr>
+<tr>
+<td><code>network_error</code> / <code>request_failed</code></td>
+<td>Server not reachable / other error</td>
+</tr>
+</tbody></table>
+<p>Write results (<code>set</code>, <code>batch</code>, <code>remove</code>) include the used space: <code>{ written, removed, bytes, limit, diskBytes, keys, updated }</code>.</p>
+<h2>Methods</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>set(key, value)</code></td>
+<td>Write one value</td>
+</tr>
+<tr>
+<td><code>get(key)</code></td>
+<td><code>{ key, exists, value, updated }</code>; <code>value</code> is <code>null</code> when missing</td>
+</tr>
+<tr>
+<td><code>getMany(keys?)</code></td>
+<td><code>{ values: { [key]: { value, updated } } }</code>; omit <code>keys</code> to read all</td>
+</tr>
+<tr>
+<td><code>batch({ set?, remove? })</code></td>
+<td>Atomic write + remove (all or nothing; removal first)</td>
+</tr>
+<tr>
+<td><code>remove(key | keys)</code></td>
+<td>Remove keys</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>Remove every key → <code>{ deleted }</code></td>
+</tr>
+<tr>
+<td><code>list()</code></td>
+<td>Keys without values + used space: <code>{ bytes, limit, diskBytes, keys, updated, list: [{ key, bytes, updated }] }</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-js">const saved = await serverStorage.set(&#39;clips&#39;, [{ id: &#39;c1&#39;, title: &#39;GG&#39; }]);
+if (!saved.success) {
+  if (saved.error === &#39;quota_exceeded&#39;) {
+    console.warn(&#39;Server storage is full&#39;, saved.bytes, saved.limit);
+  }
+} else {
+  console.log(`Used ${saved.bytes} of ${saved.limit} bytes`);
+}
+
+const res = await serverStorage.get(&#39;clips&#39;);
+if (res.success &amp;&amp; res.exists) {
+  console.log(res.value);
+}
+
+await serverStorage.batch({
+  set: { &#39;clip:c2&#39;: { title: &#39;Nice&#39; } },
+  remove: [&#39;clip:c1&#39;],
+});
+</code></pre>
+<p>The user sees the space each addon uses in <strong>Settings → Main → Data on the server</strong> and can delete it there.</p>
+
+    </main>
+  </div>
+  <script src="https://context7.com/widget.js" data-library="/rocketman-streamkit/types"></script>
+</body>
+</html>
