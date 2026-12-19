@@ -17,6 +17,22 @@ status.OnClick(() => {
 
 Clickability is reflected in the main window status bar when `OnClick` is registered.
 
+`message` is shown in the status icon hover (addon name — message — time in status). On `error`/`offline` always pass the **reason** and, if possible, the next step; on `connecting`/`online` clear it with `message: undefined`. Never put tokens, secrets or raw stack traces in `message`.
+
+```js
+status.Update({
+  current: 'error',
+  message: {
+    en: 'Authorization expired. Re-authorize in the addon settings',
+    ru: 'Авторизация слетела. Переавторизуйтесь в настройках аддона',
+    uk: 'Авторизація злетіла. Авторизуйтесь знову в налаштуваннях аддона',
+  },
+});
+
+// Connected again — reset the reason.
+status.Update({ current: 'online', message: undefined });
+```
+
 ## viewers
 
 **No permission required**

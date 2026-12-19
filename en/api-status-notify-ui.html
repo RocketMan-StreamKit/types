@@ -98,6 +98,19 @@ status.OnClick(() =&gt; {
 });
 </code></pre>
 <p>Clickability is reflected in the main window status bar when <code>OnClick</code> is registered.</p>
+<p><code>message</code> is shown in the status icon hover (addon name — message — time in status). On <code>error</code>/<code>offline</code> always pass the <strong>reason</strong> and, if possible, the next step; on <code>connecting</code>/<code>online</code> clear it with <code>message: undefined</code>. Never put tokens, secrets or raw stack traces in <code>message</code>.</p>
+<pre><code class="language-js">status.Update({
+  current: &#39;error&#39;,
+  message: {
+    en: &#39;Authorization expired. Re-authorize in the addon settings&#39;,
+    ru: &#39;Авторизация слетела. Переавторизуйтесь в настройках аддона&#39;,
+    uk: &#39;Авторизація злетіла. Авторизуйтесь знову в налаштуваннях аддона&#39;,
+  },
+});
+
+// Connected again — reset the reason.
+status.Update({ current: &#39;online&#39;, message: undefined });
+</code></pre>
 <h2>viewers</h2>
 <p><strong>No permission required</strong></p>
 <p>Reports live viewer count for a platform in the main window status bar (left of the platform/version line). Click the block to open display settings.</p>

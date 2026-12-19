@@ -98,6 +98,19 @@ status.OnClick(() =&gt; {
 });
 </code></pre>
 <p>Клікабельність відображається в рядку стану головного вікна, коли зареєстровано <code>OnClick</code>.</p>
+<p><code>message</code> показується в ховері іконки статусу (ім&#39;я аддона — message — час у статусі). Для <code>error</code>/<code>offline</code> завжди передавайте <strong>причину</strong> і, за можливості, наступний крок; для <code>connecting</code>/<code>online</code> скидайте через <code>message: undefined</code>. Не виводьте в <code>message</code> токени, секрети та сирі стектрейси.</p>
+<pre><code class="language-js">status.Update({
+  current: &#39;error&#39;,
+  message: {
+    en: &#39;Authorization expired. Re-authorize in the addon settings&#39;,
+    ru: &#39;Авторизация слетела. Переавторизуйтесь в настройках аддона&#39;,
+    uk: &#39;Авторизація злетіла. Авторизуйтесь знову в налаштуваннях аддона&#39;,
+  },
+});
+
+// Знову підключились — скидаємо причину.
+status.Update({ current: &#39;online&#39;, message: undefined });
+</code></pre>
 <h2>viewers</h2>
 <p><strong>Дозвіл не потрібен</strong></p>
 <p>Передає кількість глядачів на платформі в рядок стану головного вікна (ліворуч від платформи/версії). Клік по блоку відкриває налаштування відображення.</p>
