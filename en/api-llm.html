@@ -105,6 +105,8 @@
 <li><code>defaultProfile</code> may be <code>auto</code> (host picks among enabled free-capable profiles) or a specific profile id.</li>
 <li><code>options.profile</code> is honored only when the user enabled <strong>Allow addons to choose a profile</strong>.</li>
 <li><code>freeOnly</code> (global or per-request) skips paid profiles / paid-looking models.</li>
+<li>By default requests are answered by <strong>StreamKit+ AI</strong> (the user&#39;s AI credits): <code>listProfiles()</code> returns it as the profile <code>streamkit</code>, <code>profile: &#39;auto&#39;</code> uses it. No addon changes are needed.</li>
+<li>With StreamKit+ AI, <code>options.freeOnly</code> tries the user&#39;s own free profiles first and falls back to StreamKit+ AI.</li>
 <li>On rate limits (HTTP 429 / Retry-After), the host cools down that profile and may fall back to another.</li>
 </ul>
 <h2><code>llm.listProfiles()</code></h2>

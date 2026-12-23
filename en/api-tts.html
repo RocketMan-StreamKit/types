@@ -132,6 +132,7 @@
 <td><code>false</code> when the user disabled TTS globally — <code>speak</code> will return <code>{ success: false }</code></td>
 </tr>
 </tbody></table>
+<p>When StreamKit+ AI speaks (the default), <code>engine</code> is <code>&#39;elevenlabs&#39;</code>.</p>
 <h2><code>tts.getVoiceInfo(language?)</code></h2>
 <p>Returns the <strong>active voice summary</strong> for the configured engine so addons can adapt LLM prompts (spoken gender / character) to the voice the streamer selected.</p>
 <pre><code class="language-js">const {
@@ -174,6 +175,80 @@
 </tr>
 </tbody></table>
 <p>Optional <code>language</code> (<code>en</code> / <code>ru</code> / <code>uk</code>) picks which Piper / Windows per-language voice to describe; when omitted, the host uses the app UI language (falling back to the first configured voice).</p>
+<h2><code>tts.listVoices(language?)</code></h2>
+<p>Lists voices that you can pass as <code>voiceId</code> to <code>tts.speak</code> and <code>tts.prepare</code>. Voices of the given <code>language</code> (<code>en</code> / <code>ru</code> / <code>uk</code>, the app language by default) go first; the rest of the list is not filtered out.</p>
+<p>The list depends on what speaks now:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Voices</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>StreamKit+ AI</td>
+<td>Voices of the catalog</td>
+</tr>
+<tr>
+<td>Own ElevenLabs</td>
+<td>Voices of the user&#39;s account</td>
+</tr>
+<tr>
+<td>Piper</td>
+<td>Models the user has downloaded, <code>id</code> is the model key</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Installed <code>en</code> / <code>ru</code> / <code>uk</code> voices, <code>id</code> is the voice name</td>
+</tr>
+</tbody></table>
+<p>A Piper or Windows voice speaks only its own language: if the text is in another language, the user&#39;s voice for that language speaks. Pass <code>options.language</code> if you know the language of the text. The first message in a new Piper voice takes longer, because the model has to load.</p>
+<pre><code class="language-js">const { success, selectable, voices, message } = await tts.listVoices(&#39;en&#39;);
+
+const voice = voices?.find(item =&gt; item.gender === &#39;female&#39;);
+await tts.speak(&#39;Thanks for the donation!&#39;, {
+  language: &#39;en&#39;,
+  voiceId: voice?.id,
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>selectable</code></td>
+<td><code>true</code> when <code>voiceId</code> is used. <code>false</code> when the user turned off “Let addons choose the voice”; <code>voices</code> is empty then</td>
+</tr>
+<tr>
+<td><code>voices[].id</code></td>
+<td>Value for <code>voiceId</code></td>
+</tr>
+<tr>
+<td><code>voices[].name</code></td>
+<td>Display name</td>
+</tr>
+<tr>
+<td><code>voices[].gender</code></td>
+<td><code>male</code> / <code>female</code> / <code>neutral</code>, or <code>null</code> when unknown</td>
+</tr>
+<tr>
+<td><code>voices[].language</code></td>
+<td>Main language of the voice (two-letter code), or <code>null</code> when unknown</td>
+</tr>
+<tr>
+<td><code>voices[].multiplier</code></td>
+<td>Price multiplier: <code>2</code> spends twice as many of the user&#39;s AI credits as <code>1</code>. Always <code>1</code> for the user&#39;s own engines</td>
+</tr>
+<tr>
+<td><code>voices[].previewUrl</code></td>
+<td>Link to a ready sample (playing it spends no credits), or <code>null</code></td>
+</tr>
+</tbody></table>
+<p><code>success: false</code> with a <code>message</code> means that the voice list could not be loaded (no license, no ElevenLabs key, no connection).</p>
+<p>A wrong or removed <code>voiceId</code> is not an error: the user&#39;s voice speaks. You can store the id in the addon settings and pass it without checking. Let the user pick expensive voices (<code>multiplier</code> above <code>1</code>) themselves.</p>
 <h2><code>tts.speak(text, options?)</code></h2>
 <table>
 <thead>
@@ -197,6 +272,11 @@
 <td><code>options.volumeMultiplier</code></td>
 <td>no</td>
 <td><code>0</code>…<code>1</code> relative to the user&#39;s TTS volume. Values above <code>1</code> are clamped to <code>1</code></td>
+</tr>
+<tr>
+<td><code>options.voiceId</code></td>
+<td>no</td>
+<td>Voice id from <code>tts.listVoices</code>. If it is omitted or not available, the user&#39;s voice speaks</td>
 </tr>
 </tbody></table>
 <pre><code class="language-js">await tts.speak(&#39;Thanks for the follow!&#39;);
@@ -250,7 +330,7 @@ await tts.speak(&#39;Quiet notification&#39;, { volumeMultiplier: 0.5 });
 </thead>
 <tbody><tr>
 <td><code>prepare(text, options?)</code></td>
-<td>Synthesize only → <code>{ success, id?, message? }</code>. <code>options.language</code> same as <code>speak</code></td>
+<td>Synthesize only → <code>{ success, id?, message? }</code>. <code>options.language</code> and <code>options.voiceId</code> same as <code>speak</code></td>
 </tr>
 <tr>
 <td><code>playPrepared(id, options?)</code></td>
