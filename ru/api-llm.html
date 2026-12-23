@@ -105,6 +105,8 @@
 <li><code>defaultProfile</code> может быть <code>auto</code> или конкретным id профиля.</li>
 <li><code>options.profile</code> учитывается только если включено <strong>Разрешить аддонам выбирать профиль</strong>.</li>
 <li><code>freeOnly</code> пропускает платные профили / похожие на платные модели.</li>
+<li>По умолчанию отвечает <strong>StreamKit+ AI</strong> (AI-кредиты пользователя): <code>listProfiles()</code> возвращает его как профиль <code>streamkit</code>, <code>profile: &#39;auto&#39;</code> использует его. Менять код аддона не нужно.</li>
+<li>Со StreamKit+ AI <code>options.freeOnly</code> сначала пробует свои бесплатные профили пользователя, а если их нет — StreamKit+ AI.</li>
 <li>При rate limit (HTTP 429 / Retry-After) профиль уходит в cooldown, возможен fallback.</li>
 </ul>
 <h2><code>llm.listProfiles()</code></h2>

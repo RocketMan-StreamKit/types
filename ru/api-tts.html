@@ -132,6 +132,7 @@
 <td><code>false</code>, если пользователь отключил TTS глобально — <code>speak</code> вернёт <code>{ success: false }</code></td>
 </tr>
 </tbody></table>
+<p>Когда озвучивает StreamKit+ AI (по умолчанию), <code>engine</code> равен <code>&#39;elevenlabs&#39;</code>.</p>
 <h2><code>tts.getVoiceInfo(language?)</code></h2>
 <p>Возвращает <strong>сводку активного голоса</strong> для настроенного движка, чтобы аддоны могли подстраивать LLM-промпты (пол / характер озвучки) под голос, выбранный стримером.</p>
 <pre><code class="language-js">const {
@@ -174,6 +175,80 @@
 </tr>
 </tbody></table>
 <p>Необязательный <code>language</code> (<code>en</code> / <code>ru</code> / <code>uk</code>) указывает, какой голос Piper / Windows описывать; если опущен, хост берёт язык UI приложения (с запасным вариантом — первый настроенный голос).</p>
+<h2><code>tts.listVoices(language?)</code></h2>
+<p>Возвращает голоса, которые можно передать как <code>voiceId</code> в <code>tts.speak</code> и <code>tts.prepare</code>. Сначала идут голоса языка <code>language</code> (<code>en</code> / <code>ru</code> / <code>uk</code>, по умолчанию язык приложения); остальные из списка не убираются.</p>
+<p>Список зависит от того, что озвучивает сейчас:</p>
+<table>
+<thead>
+<tr>
+<th>Источник</th>
+<th>Голоса</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>StreamKit+ AI</td>
+<td>Голоса каталога</td>
+</tr>
+<tr>
+<td>Свой ElevenLabs</td>
+<td>Голоса аккаунта пользователя</td>
+</tr>
+<tr>
+<td>Piper</td>
+<td>Скачанные пользователем модели, <code>id</code> — ключ модели</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Установленные голоса <code>en</code> / <code>ru</code> / <code>uk</code>, <code>id</code> — имя голоса</td>
+</tr>
+</tbody></table>
+<p>Голос Piper или Windows говорит только на своём языке: если текст на другом языке, звучит голос пользователя для этого языка. Если язык текста известен, передавайте <code>options.language</code>. Первое сообщение новым голосом Piper озвучивается дольше, потому что загружается модель.</p>
+<pre><code class="language-js">const { success, selectable, voices, message } = await tts.listVoices(&#39;ru&#39;);
+
+const voice = voices?.find(item =&gt; item.gender === &#39;female&#39;);
+await tts.speak(&#39;Спасибо за донат!&#39;, {
+  language: &#39;ru&#39;,
+  voiceId: voice?.id,
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>selectable</code></td>
+<td><code>true</code>, если <code>voiceId</code> учитывается. <code>false</code>, если пользователь выключил «Разрешить аддонам выбирать голос»; <code>voices</code> тогда пустой</td>
+</tr>
+<tr>
+<td><code>voices[].id</code></td>
+<td>Значение для <code>voiceId</code></td>
+</tr>
+<tr>
+<td><code>voices[].name</code></td>
+<td>Имя голоса</td>
+</tr>
+<tr>
+<td><code>voices[].gender</code></td>
+<td><code>male</code> / <code>female</code> / <code>neutral</code> или <code>null</code>, если неизвестен</td>
+</tr>
+<tr>
+<td><code>voices[].language</code></td>
+<td>Основной язык голоса (двухбуквенный код) или <code>null</code>, если неизвестен</td>
+</tr>
+<tr>
+<td><code>voices[].multiplier</code></td>
+<td>Множитель цены: <code>2</code> тратит вдвое больше AI-кредитов пользователя, чем <code>1</code>. Для своих движков пользователя всегда <code>1</code></td>
+</tr>
+<tr>
+<td><code>voices[].previewUrl</code></td>
+<td>Ссылка на готовый пример (прослушивание не тратит кредиты) или <code>null</code></td>
+</tr>
+</tbody></table>
+<p><code>success: false</code> с <code>message</code> означает, что список голосов не удалось загрузить (нет лицензии, ключа ElevenLabs или связи).</p>
+<p>Неверный или удалённый <code>voiceId</code> не вызывает ошибку: звучит голос пользователя. Id можно хранить в настройках аддона и передавать без проверки. Дорогие голоса (<code>multiplier</code> больше <code>1</code>) пусть выбирает сам пользователь.</p>
 <h2><code>tts.speak(text, options?)</code></h2>
 <table>
 <thead>
@@ -197,6 +272,11 @@
 <td><code>options.volumeMultiplier</code></td>
 <td>нет</td>
 <td><code>0</code>…<code>1</code> относительно громкости TTS пользователя. Значения выше <code>1</code> ограничиваются до <code>1</code></td>
+</tr>
+<tr>
+<td><code>options.voiceId</code></td>
+<td>нет</td>
+<td>Id голоса из <code>tts.listVoices</code>. Если не указан или недоступен, звучит голос пользователя</td>
 </tr>
 </tbody></table>
 <pre><code class="language-js">await tts.speak(&#39;Спасибо за фоллоу!&#39;);
@@ -250,7 +330,7 @@ await tts.speak(&#39;Тихое уведомление&#39;, { volumeMultiplier:
 </thead>
 <tbody><tr>
 <td><code>prepare(text, options?)</code></td>
-<td>Только синтез → <code>{ success, id?, message? }</code>. <code>options.language</code> как у <code>speak</code></td>
+<td>Только синтез → <code>{ success, id?, message? }</code>. <code>options.language</code> и <code>options.voiceId</code> как у <code>speak</code></td>
 </tr>
 <tr>
 <td><code>playPrepared(id, options?)</code></td>

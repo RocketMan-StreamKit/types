@@ -43,6 +43,8 @@ const { success, engine, enabled, message } = await tts.getEngine();
 | `engine` | Active synthesis backend selected in user settings |
 | `enabled` | `false` when the user disabled TTS globally — `speak` will return `{ success: false }` |
 
+When StreamKit+ AI speaks (the default), `engine` is `'elevenlabs'`.
+
 ## `tts.getVoiceInfo(language?)`
 
 Returns the **active voice summary** for the configured engine so addons can adapt LLM prompts (spoken gender / character) to the voice the streamer selected.
@@ -70,6 +72,45 @@ const {
 
 Optional `language` (`en` / `ru` / `uk`) picks which Piper / Windows per-language voice to describe; when omitted, the host uses the app UI language (falling back to the first configured voice).
 
+## `tts.listVoices(language?)`
+
+Lists voices that you can pass as `voiceId` to `tts.speak` and `tts.prepare`. Voices of the given `language` (`en` / `ru` / `uk`, the app language by default) go first; the rest of the list is not filtered out.
+
+The list depends on what speaks now:
+
+| Source | Voices |
+| --- | --- |
+| StreamKit+ AI | Voices of the catalog |
+| Own ElevenLabs | Voices of the user's account |
+| Piper | Models the user has downloaded, `id` is the model key |
+| Windows | Installed `en` / `ru` / `uk` voices, `id` is the voice name |
+
+A Piper or Windows voice speaks only its own language: if the text is in another language, the user's voice for that language speaks. Pass `options.language` if you know the language of the text. The first message in a new Piper voice takes longer, because the model has to load.
+
+```js
+const { success, selectable, voices, message } = await tts.listVoices('en');
+
+const voice = voices?.find(item => item.gender === 'female');
+await tts.speak('Thanks for the donation!', {
+  language: 'en',
+  voiceId: voice?.id,
+});
+```
+
+| Field | Description |
+| --- | --- |
+| `selectable` | `true` when `voiceId` is used. `false` when the user turned off “Let addons choose the voice”; `voices` is empty then |
+| `voices[].id` | Value for `voiceId` |
+| `voices[].name` | Display name |
+| `voices[].gender` | `male` / `female` / `neutral`, or `null` when unknown |
+| `voices[].language` | Main language of the voice (two-letter code), or `null` when unknown |
+| `voices[].multiplier` | Price multiplier: `2` spends twice as many of the user's AI credits as `1`. Always `1` for the user's own engines |
+| `voices[].previewUrl` | Link to a ready sample (playing it spends no credits), or `null` |
+
+`success: false` with a `message` means that the voice list could not be loaded (no license, no ElevenLabs key, no connection).
+
+A wrong or removed `voiceId` is not an error: the user's voice speaks. You can store the id in the addon settings and pass it without checking. Let the user pick expensive voices (`multiplier` above `1`) themselves.
+
 ## `tts.speak(text, options?)`
 
 | Parameter | Required | Description |
@@ -77,6 +118,7 @@ Optional `language` (`en` / `ru` / `uk`) picks which Piper / Windows per-languag
 | `text` | yes | Message to speak (trimmed; empty text fails) |
 | `options.language` | no | `en`, `ru`, or `uk`. When omitted, language is auto-detected |
 | `options.volumeMultiplier` | no | `0`…`1` relative to the user's TTS volume. Values above `1` are clamped to `1` |
+| `options.voiceId` | no | Voice id from `tts.listVoices`. If it is omitted or not available, the user's voice speaks |
 
 ```js
 await tts.speak('Thanks for the follow!');
@@ -105,7 +147,7 @@ Synthesize speech **ahead of playback** so work (donation delay, LLM, etc.) can 
 
 | Method | Description |
 | --- | --- |
-| `prepare(text, options?)` | Synthesize only → `{ success, id?, message? }`. `options.language` same as `speak` |
+| `prepare(text, options?)` | Synthesize only → `{ success, id?, message? }`. `options.language` and `options.voiceId` same as `speak` |
 | `playPrepared(id, options?)` | Play once and consume `id`. Optional `volumeMultiplier` like `speak` |
 | `discardPrepared(id)` | Drop without playing |
 

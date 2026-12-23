@@ -23,6 +23,8 @@ Sends text or multi-turn dialog requests through the user's configured LLM profi
 - `defaultProfile` may be `auto` (host picks among enabled free-capable profiles) or a specific profile id.
 - `options.profile` is honored only when the user enabled **Allow addons to choose a profile**.
 - `freeOnly` (global or per-request) skips paid profiles / paid-looking models.
+- By default requests are answered by **StreamKit+ AI** (the user's AI credits): `listProfiles()` returns it as the profile `streamkit`, `profile: 'auto'` uses it. No addon changes are needed.
+- With StreamKit+ AI, `options.freeOnly` tries the user's own free profiles first and falls back to StreamKit+ AI.
 - On rate limits (HTTP 429 / Retry-After), the host cools down that profile and may fall back to another.
 
 ## `llm.listProfiles()`

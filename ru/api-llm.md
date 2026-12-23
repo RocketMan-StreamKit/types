@@ -23,6 +23,8 @@
 - `defaultProfile` может быть `auto` или конкретным id профиля.
 - `options.profile` учитывается только если включено **Разрешить аддонам выбирать профиль**.
 - `freeOnly` пропускает платные профили / похожие на платные модели.
+- По умолчанию отвечает **StreamKit+ AI** (AI-кредиты пользователя): `listProfiles()` возвращает его как профиль `streamkit`, `profile: 'auto'` использует его. Менять код аддона не нужно.
+- Со StreamKit+ AI `options.freeOnly` сначала пробует свои бесплатные профили пользователя, а если их нет — StreamKit+ AI.
 - При rate limit (HTTP 429 / Retry-After) профиль уходит в cooldown, возможен fallback.
 
 ## `llm.listProfiles()`
