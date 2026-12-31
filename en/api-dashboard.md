@@ -451,3 +451,13 @@ await triggers.removeApplied({ systems: ['sounds', 'hotkeys'] });
 Unreferenced managed dynamic values are released afterward.
 
 See JSDoc on `registerTriggers` in generated typings for full contract.
+
+## Year recap statistics — `yearStats`
+
+StreamKit+ counts donations, triggers and runs for the year recap on its own. Viewer balance is known only to the addon that keeps it, so such an addon reports it (numbers only, no viewer names). Report real activity; do not report manual corrections made by the streamer. Permission `DASHBOARD_EVENTS`. Older app versions have no `yearStats`, so check it first.
+
+```js
+if (typeof yearStats !== 'undefined') {
+  await yearStats.addBalance({ spent: 50 }); // or { earned: 100 }
+}
+```

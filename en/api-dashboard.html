@@ -514,6 +514,12 @@ await triggers.removeApplied({ systems: [&#39;sounds&#39;, &#39;hotkeys&#39;] })
 </code></pre>
 <p>Unreferenced managed dynamic values are released afterward.</p>
 <p>See JSDoc on <code>registerTriggers</code> in generated typings for full contract.</p>
+<h2>Year recap statistics — <code>yearStats</code></h2>
+<p>StreamKit+ counts donations, triggers and runs for the year recap on its own. Viewer balance is known only to the addon that keeps it, so such an addon reports it (numbers only, no viewer names). Report real activity; do not report manual corrections made by the streamer. Permission <code>DASHBOARD_EVENTS</code>. Older app versions have no <code>yearStats</code>, so check it first.</p>
+<pre><code class="language-js">if (typeof yearStats !== &#39;undefined&#39;) {
+  await yearStats.addBalance({ spent: 50 }); // or { earned: 100 }
+}
+</code></pre>
 
     </main>
   </div>

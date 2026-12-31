@@ -514,6 +514,12 @@ await triggers.removeApplied({ systems: [&#39;sounds&#39;, &#39;hotkeys&#39;] })
 </code></pre>
 <p>После этого освобождаются неиспользуемые managed dynamic values.</p>
 <p>Полный контракт — в JSDoc <code>registerTriggers</code> в сгенерированных типах.</p>
+<h2>Статистика для итогов года — <code>yearStats</code></h2>
+<p>Донаты, триггеры и запуски StreamKit+ считает для итогов года сам. Баланс зрителей знает только аддон, который его ведёт, поэтому такой аддон передаёт его сам (только числа, без ников). Передавайте реальную активность; ручные правки стримера передавать не нужно. Разрешение <code>DASHBOARD_EVENTS</code>. В старых версиях приложения <code>yearStats</code> нет, поэтому сначала проверьте наличие.</p>
+<pre><code class="language-js">if (typeof yearStats !== &#39;undefined&#39;) {
+  await yearStats.addBalance({ spent: 50 }); // or { earned: 100 }
+}
+</code></pre>
 
     </main>
   </div>
